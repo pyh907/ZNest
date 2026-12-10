@@ -1,50 +1,52 @@
-# ZNest｜CAD 异形板套料
+# ZNest | CAD Nesting for Sheet Parts
 
-ZNest 是一款用于中望 CAD 和 AutoCAD 的异形板套料插件，可在矩形板和异形余料板上自动排样。它支持孔内套料、批量编号和连桥。零件排齐后，插件会比较切割边界，尽量留下一整块供下批使用的余料。
+[简体中文](./README.zh-CN.md)
 
-## 排样示例
+ZNest is a nesting plugin for ZWCAD and AutoCAD. It lays out parts on rectangular sheets and irregular remnants, with support for nesting inside holes, batch numbering, and bridging. Once all parts fit, it compares cut boundaries to preserve as much reusable material as possible in one piece.
 
-**混合零件排样。** 同一板框内布置圆件、矩形件和异形件，图中编号用于识别零件。
+## Nesting examples
 
-![混合零件排样和编号](./znest-mixed-parts.png)
+**Mixed-part layout.** Round, rectangular, and irregular parts share one sheet. The numbers identify individual parts.
 
-**保留连续余料。** 图中零件集中在板框左侧，右侧留出一块连续区域。实际可用余料按选定的切割边界确定。
+![Mixed-part layout with numbered parts](./znest-mixed-parts.png)
 
-![板框内的排样和右侧余料](./znest-remnant-board.png)
+**Preserving a reusable remnant.** Parts are grouped on the left, leaving one continuous area on the right. The selected cut boundary determines the usable remnant.
 
-**零件轮廓。** 这组零件包含长条件、带孔圆件和异形件，可在模型空间中选取闭合外轮廓与内孔进行排样。
+![Sheet layout with continuous space on the right](./znest-remnant-board.png)
 
-![长条件、带孔圆件和异形件轮廓](./znest-part-outlines.png)
+**Part outlines.** This example includes long, narrow parts, round parts with holes, and irregular shapes. Select the closed outer contours and inner holes in model space before nesting.
 
-## 功能与操作
+![CAD outlines of long, round, and irregular parts](./znest-part-outlines.png)
 
-### `ZNEST` 自动套料
+## Commands and workflow
 
-1. 在模型空间选择零件外轮廓、闭合内孔和需要随件移动的编号文字，再选择一个闭合板框。板框可使用零宽多段线或圆，支持台阶、凹角、斜边和圆弧。
-2. 设置零件间距、板边余量、角度步长和搜索时间。默认零件间距为 15 mm，板边余量为 10 mm。要使用孔内套料，同时选择大件外轮廓、闭合内孔和小件外轮廓。识别内孔后可单独设置孔内间距。
-3. 零件全部排入后，程序比较矩形包围与一级台阶，矩形板还可比较贴板边直切。它优先比较切下后最大一块连续可复用余料，再考虑切下面积及新增切线长度。只排入部分零件时，可预览已排入的副本，切割线留待完整排样生成。
-4. 预览后选择 `Keep` 保留副本或 `Cancel` 取消。原件保留，可用 `U` 撤销已保留的结果。
+### `ZNEST` — Automatic nesting
 
-每次套料使用一个无自交的闭合板框。排样在设定时间内搜索，结果会随图形、间距和搜索参数变化。
+1. In model space, select the outer contours, closed inner holes, and any number labels that should move with the parts. Then select one closed sheet boundary. Use a closed zero-width polyline or a circle. Supported boundaries include steps, concave corners, angled edges, and arcs.
+2. Set part spacing, sheet-edge clearance, rotation increment, and search time. The default spacing is 15 mm and the default edge clearance is 10 mm. To nest a smaller part inside a hole, select the larger part’s outer contour, its closed inner hole, and the smaller part’s outer contour. ZNest prompts for separate hole clearance when it detects an inner hole.
+3. Once all parts fit, ZNest compares rectangular and single-step cut boundaries. On rectangular stock, it also considers straight cuts that use an existing sheet edge. It compares the largest contiguous reusable remnant first, then the cut-off area and the length of new cut lines. A partial layout can be previewed without generating cut lines.
+4. Choose `Keep` to retain the previewed copies or `Cancel` to discard them. The original parts stay in place. Use `U` to undo a kept layout.
 
-### `ZNUMBER` 批量编号
+Each run uses a single closed, non-self-intersecting sheet boundary. Results depend on the geometry, clearances, and search settings.
 
-选择零件轮廓及内孔后，按从上到下、每行从左到右的顺序编号。可选择保留或覆盖已有纯数字编号。套料时选中编号文字，可让它随对应零件移动并保持原角度。
+### `ZNUMBER` — Batch numbering
 
-### `ZBRIDGE` 水平或垂直连桥
+Select part outlines and inner holes. ZNest numbers parts from top to bottom by row and from left to right within each row. You can keep or replace existing numeric labels. Include the labels in the nesting selection to move them with the parts while preserving their original rotation.
 
-选择至少两个同平面的零件轮廓及内孔。桥带沿图纸 X 轴或 Y 轴连接，默认宽度为 10 mm。可点击空白位置放置结果，或按回车在原位生成。默认输出可分解切割块，执行一次 `EXPLODE` 后可逐段选择直线和圆弧。需要继续进行布尔运算时，可选择面域输出。
+### `ZBRIDGE` — Horizontal or vertical bridges
 
-## 下载和安装
+Select the contours and inner holes of at least two coplanar parts. Bridges run along the drawing’s X or Y axis with a default width of 10 mm. Click a clear location to place the result, or press Enter to generate it in place. The default output is an explodable cutting block. Run `EXPLODE` once to select individual lines and arcs, or choose region output for further CAD Boolean operations.
 
-1. 从 [Releases](https://github.com/pyh907/ZNest/releases) 的 **Assets** 选择适合 Windows CAD 版本的 ZIP。
-2. 将整个 ZIP 解压到独立文件夹，保持配套文件的位置。
-3. 重启 CAD，运行 `NETLOAD`，加载下表对应的 DLL，再运行 `ZNEST`、`ZNUMBER` 或 `ZBRIDGE`。
+## Download and installation
 
-| CAD（64 位） | ZIP 安装包 | `NETLOAD` 加载文件 | 运行环境 |
+1. Open [Releases](https://github.com/pyh907/ZNest/releases) and select the ZIP for your Windows CAD version under **Assets**.
+2. Extract the entire ZIP to a dedicated folder and keep the bundled files in their original locations.
+3. Restart CAD, run `NETLOAD`, and select the DLL listed below. Then run `ZNEST`, `ZNUMBER`, or `ZBRIDGE`.
+
+| CAD (64-bit) | ZIP package | DLL to load with `NETLOAD` | Runtime |
 | --- | --- | --- | --- |
-| 中望 CAD 2022 | `ZNest-ZWCAD2022-v1.25.2.zip` | `ZNest.ZWCAD.dll` | .NET Framework 4.8 |
-| 中望 CAD 2024 | `ZNest-ZWCAD2024-v1.25.2.zip` | `ZNest.ZWCAD2024.dll` | .NET Framework 4.8 |
+| ZWCAD 2022 | `ZNest-ZWCAD2022-v1.25.2.zip` | `ZNest.ZWCAD.dll` | .NET Framework 4.8 |
+| ZWCAD 2024 | `ZNest-ZWCAD2024-v1.25.2.zip` | `ZNest.ZWCAD2024.dll` | .NET Framework 4.8 |
 | AutoCAD 2025 | `ZNest-AutoCAD2025-v1.25.2.zip` | `ZNest.AutoCAD.dll` | .NET 8 |
 
-包内 `README.md` 提供完整用法，`TEST-RESULTS.txt` 记录各版本的构建及测试范围。
+Each ZIP includes a `README.md` with usage instructions and a `TEST-RESULTS.txt` file describing the build and test coverage.
