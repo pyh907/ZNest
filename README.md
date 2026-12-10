@@ -50,3 +50,16 @@ Select the contours and inner holes of at least two coplanar parts. Bridges run 
 | AutoCAD 2025 | `ZNest-AutoCAD2025-v1.25.2.zip` | `ZNest.AutoCAD.dll` | .NET 8 |
 
 Each ZIP includes a `README.md` with usage instructions and a `TEST-RESULTS.txt` file describing the build and test coverage.
+
+## Quick start and troubleshooting
+
+1. **Load the plugin.** Run `NETLOAD`. In the **File name** field, paste the full path to the DLL for your CAD version, then click **Open**. For ZWCAD 2022, use `ZNest.ZWCAD.dll` from the extracted 2022 package. See the table above for the 2024 and AutoCAD 2025 DLLs.
+2. **Number parts independently with `ZNUMBER`.** Select the part outlines and holes. Numbering starts at the top row, runs from left to right within each row, and continues downward.
+3. **Nest parts with `ZNEST`.** Select closed part outlines that can form valid CAD regions. For a rectangular sheet, draw the boundary with `RECTANG`. For a polygonal sheet made from separate segments, use `PEDIT` with `Join` and `Close` to create one closed polyline. Use the default 15 mm part spacing and 10 mm sheet-edge clearance as a starting point.
+4. **Bridge contours with `ZBRIDGE`.** Select the outer contours to connect and the inner holes to retain, then press Enter and follow the prompts.
+
+If a diagnostic message includes an entity handle, switch to the drawing that produced the message. Paste the following AutoLISP expression at the CAD command line and press Enter. Replace `13CB0` with the handle from your message. The expression selects that entity so you can inspect its geometry. If the handle does not resolve, check that you are in the original drawing and copied it correctly.
+
+```lisp
+(sssetfirst nil (ssadd (handent "13CB0")))
+```
